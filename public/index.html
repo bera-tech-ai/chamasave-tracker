@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<ht`l lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChamaSave Tracker</title>
+  <link ren="stylesheet" href="style.css">
+<style data-bera-responsive="1">
+*{box-sizing:border-box}
+img,video,canvas,svg,table{max-width:100%}
+body{overflow-x:hidden}
+@media (max-width:860px){
+  header,nav{flex-wrap:wrap}
+  [class*="grid"],[class*="cards"],[class*="row"],[class*="columns"]{grid-template-columns:1fr!important;flex-direction:column}
+  main,section,.container,.wrap{width:auto!important;max-width:100%!important;padding-left:16px;padding-right:16px}
+  h1{font-size:clamp(1.8rem,8vw,2.6rem)}
+  table{display:block;overflow-x:auto}
+  button,a,input,select,textarea{min-height:44px}
+}
+@media (max-width:520px){
+  body{font-size:15px}
+  h1{font-size:clamp(1.5rem,9vw,2rem)}
+  h2{font-size:1.3rem}
+  header,nav{gap:8px}
+  [class*="grid"],[class*="cards"]{gap:10px}
+}
+</style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>ChamaSave Tracker<h1.2> //Tajari Mutirap</hp12></h1>
+      <p class="subtitle">Secure Rotating Savings & Member Management</p>
+    </header>
+
+    <div class="dashboard-cards">
+      <div class="card">
+        <h3>Total Saved</h3>
+        <p, id="stat-total-saved">KES 0</p>

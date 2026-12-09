@@ -1,0 +1,100 @@
+{
+  "members": [
+    {
+      "id": "m1",
+      "name": "Amina Omondi",
+      "phone": "+254712345678",
+      "joinedDate": "2024-01-01"
+    },
+    {
+      "id": "m2",
+      "name": "Baraka Juma",
+      "phone": "+254722345679",
+      "joinedDate": "2024-01-01"
+    },
+    {
+      "id": "m3",
+      "name": "Chebet Koech",
+      "phone": "+254733345680",
+      "joinedDate": "2024-01-01"
+    },
+    {
+      "id": "m4",
+      "name": "David Kamau",
+      "phone": "+254744345681",
+      "joinedDate": "2024-01-01"
+    }
+  ],
+  "contributions": [
+    {
+      "id": "c1",
+      "memberId": "m1",
+      "month": "2025-01",
+      "amount": 5000,
+      "date": "2025-01-05"
+    },
+    {
+      "id": "c2",
+      "memberId": "m2",
+      "month": "2025-01",
+      "amount": 5000,
+      "date": "2025-01-06"
+    },
+    {
+      "id": "c3",
+      "memberId": "m3",
+      "month": "2025-01",
+      "amount": 5000,
+      "date": "2025-01-10"
+    },
+    {
+      "id": "c4",
+      "memberId": "m4",
+      "month": "2025-01",
+      "amount": 5000,
+      "date": "2025-01-08"
+    },
+    {
+      "id": "c5",
+      "memberId": "m1",
+      "month": "2025-02",
+      "amount": 5000,
+      "date": "2025-02-04"
+    },
+    {
+      "id": "c6",
+      "memberId": "m2",
+      "month": "2025-02",
+      "amount": 5000,
+      "date": "2025-02-05"
+    }
+  ],
+  "penalties": [
+    {
+      "id": "p1",
+      "memberId": "m3",
+      "month": "2025-02",
+      "amount": 500,
+      "reason": "Late monthly contribution after due date",
+      "status": "unpaid"
+    },
+    {
+      "id": "p2",
+      "memberId": "m4",
+      "month": "2025-01",
+      "amount": 500,
+      "reason": "Late monthly contribution",
+      "status": "paid"
+    }
+  ],
+  "rotation": {
+    "currentIndex": 1,
+    "currentMonth": "2025-02",
+    "cycleOrder": [
+      "m1",
+      "m2",
+      "m3",
+      "m4"
+    ]
+  }
+}

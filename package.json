@@ -1,0 +1,17 @@
+{
+  "name": "chamasave-tracker",
+  "version": "1.0.0",
+  "description": "A comprehensive web application for tracking Chama group savings, contributions, pot rotation turns, and late penalties in Kenyan Shillings.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true
+}

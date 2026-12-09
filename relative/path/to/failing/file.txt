@@ -1,0 +1,151 @@
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const DATA_FILE = path.join(__dirname, 'chama_data.json');
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+function loadData() {
+    try {
+        if (fs.existsSync(DATA_FILE)) {
+            const raw = fs.readFileSync(DATA_FILE, 'utf8');
+            const data = JSON.parse(raw);
+            if (data && Array.isArray(data.members) && Array.isArray(data.contributions)) {
+                return data;
+            }
+        }
+    } catch (err) {
+        console.error('Error reading data file, initializing defaults:', err);
+    }
+    return {
+        members: [
+            { id: '1', name: 'Amina Mohamed', phone: '0712345678', joined: '2025-01-01' },
+            { id: '2', name: 'Barasa Otieno', phone: '0722334455', joined: '2025-01-01' },
+            { id: '3', name: 'Wanjiru Kamau', phone: '0733445566', joined: '2025-01-01' },
+            { id: '4', name: 'Kiprono Koech', phone: '0744556677', joined: '2025-01-01' }
+        ],
+        contributions: [
+            { id: 'c1', memberId: '1', month: '2025-01', amount: 5000, penalty: 0, date: '2025-01-05' },
+            { id: 'c2', memberId: '2', month: '2025-01', amount: 5000, penalty: 500, date: '2025-01-12' },
+            { id: 'c3', memberId: '3', month: '2025-01', amount: 5000, penalty: 0, date: '2025-01-04' },
+            { id: 'c4', memberId: '4', month: '2025-01', amount: 5000, penalty: 0, date: '2025-01-02' }
+        ],
+        rotationIndex: 0
+    };
+}
+
+function saveData(data) {
+    try {
+        fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), 'utf8');
+    } catch (err) {
+        console.error('Error saving data file:', err);
+    }
+}
+
+app.get('/api/data', (req, res) => {
+    const data = loadData();
+    res.json(data);
+});
+
+app.post('/api/members', (req, res) => {
+    const { name, phone } = req.body;
+    if (!name || !name.trim()) {
+        return res.status(400).json({ error: 'Member name is required.' });
+    }
+    const data = loadData();
+    const newMember = {
+        id: Date.now().toString(),
+        name: name.trim(),
+        phone: (phone || '').trim(),
+        joined: new Date().toISOString().split('T')[0]
+    };
+    data.members.push(newMember);
+    saveData(data);
+    res.json({ success: true, member: newMember, data });
+});
+
+app.delete('/api/members/:id', (req, res) => {
+    const memberId = req.params.id;
+    const data = loadData();
+    data.members = data.members.filter(m => m.id !== memberId);
+    data.contributions = data.contributions.filter(c => c.memberId !== memberId);
+    saveData(data);
+    res.json({ success: true, data });
+});
+
+app.post('/api/contributions', (req, res) => {
+    const { memberId, month, amount, penalty } = req.body;
+    if (!memberId || !month) {
+        return res.status(400).json({ error: 'Member and month are required.' });
+    }
+    const data = loadData();
+    const parsedAmount = parseFloat(amount) || 0;
+    const parsedPenalty = parseFloat(penalty) || 0;
+
+    const existingIndex = data.contributions.findIndex(c => c.memberId === memberId && c.month === month);
+    if (existingIndex >= 0) {
+        data.contributions[existingIndex].amount = parsedAmount;
+        data.contributions[existingIndex].penalty = parsedPenalty;
+        data.contributions[existingIndex].date = new Date().toISOString().split('T')[0];
+    } else {
+        const newContribution = {
+            id: 'c_' + Date.now(),
+            memberId,
+            month,
+            amount: parsedAmount,
+            penalty: parsedPenalty,
+            date: new Date().toISOString().split('T')[0]
+        };
+        data.contributions.push(newContribution);
+    }
+    saveData(data);
+    res.json({ success: true, data });
+});
+
+app.post('/api/rotation/next', (req, res) => {
+    const data = loadData();
+    if (data.members.length > 0) {
+        data.rotationIndex = (data.rotationIndex + 1) % data.members.length;
+        saveData(data);
+    }
+    res.json({ success: true, data });
+});
+
+app.get('/', (req, res) => {
+    res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChamaSave Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f0e;
+            --card-bg: #131a18;
+            --card-border: #1f2e28;
+            --accent-green: #10b981;
+            --accent-green-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.15);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --danger-red: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; padding: 16px; }
+        .container { max-width: 1000px; margin: 0 auto; padding-bottom: 40px; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--card-border); padding-bottom: 16px; }
+        .logo-area h1 { font-size: 1.5rem; color: var(--accent-green); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .logo-area p { font-size: 0.85rem; color: var(--text-muted); }
+        .badge { background: var(--accent-glow); color: var(--accent-green); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--accent-green); }
+        
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3); }
+        .card-title { font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; font-weight: 600; }
+        .card-value { font-size: 1.8rem; font-weight: 700; color: var(--text-main); }
+        .card-value.green { color: var(--accent-green); }
